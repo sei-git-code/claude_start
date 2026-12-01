@@ -2,6 +2,35 @@
 
 Claude Code新機能・Opus系モデル最適化設定を毎月調査した記録。導入判断は都度見送ってよく、ここには結果だけ残す。新しい月の調査結果は、このファイルの一番上（このすぐ下）に追記していく。
 
+## 2026-12 調査分
+
+出典: 公式 [code.claude.com/docs/en/changelog](https://code.claude.com/docs/en/changelog)（CHANGELOG.md本文、v2.1.329〜v2.1.333を直接確認）、[code.claude.com/docs/en/fast-mode](https://code.claude.com/docs/en/fast-mode)（本文直接確認）、[code.claude.com/docs/en/whats-new](https://code.claude.com/docs/en/whats-new)。前回調査（2026-10〜11分）がv2.1.325前後までだったため、今回はそれ以降（v2.1.329〜v2.1.333、2026-11-19〜11-30）を中心に確認した。
+
+### A. 新機能候補（このリポジトリのカタログには未収録）
+
+1. **Easel（組み込みチャートmod）**（v2.1.330, 2026-11-20） — Pro/Max/（利用可能な場合）Team/EnterpriseのmacOS/Linuxで使える組み込みチャート表示mod。
+2. **MCPサーバー提供のSkills（beta）**（v2.1.332, 2026-11-25） — `/`メニューに`server:skill`形式で表示される。読み込み時にinlineシェルコマンドを拒否できる`PreSkillShellCommand`hookも追加。
+3. **Code Modeの対応プロバイダ拡大**（v2.1.331, 2026-11-23） — ターミナルセッションでBedrock/Agent Platform/Foundry/AWS上のClaude Platformでも使えるように（前回調査のD項目はAnthropic API限定だった）。
+4. **`/code-review`がリポジトリ直下の`REVIEW.md`に対応**（v2.1.333, 2026-11-30） — デフォルトブランチのREVIEW.mdに沿ってローカルレビューを実行。ターゲット未指定時は`/code-review`がデフォルトブランチとの差分全体をレビューする変更（v2.1.329）も同時期に入っている。
+5. **スケジュールタスク/`/loop`の実行可能期間が7日→30日に延長**（v2.1.330, 2026-11-20） — `modules/ping-routine`や月次サーベイ自動化routineの運用上限に関係するため記録。
+6. **`/tasks`がスケジュールタスク・`/loop`のwakeup・goal・forkを一覧表示**（v2.1.329, 2026-11-19）。
+7. **信頼ダイアログにhook宣言元を表示する警告**（v2.1.329, 2026-11-19） — フォルダのhookがどこで宣言されているか分かるようになった。`modules/security-guardrails`のhook群を他環境へ展開する際の確認に使える。
+
+### B. 最新モデルの最適化設定・デフォルト変化
+
+1. **Opus 4.8のfast modeが2026-11-30に完全廃止**（2026-10-30に非推奨化済み）。以後Opus 4.8でfast modeをONのままにするとAPIがリクエストを拒否する。fast modeを使い続けたい場合はOpus 5.5へ切替（`/model`、Claude Code v2.1.280以降が必要）、速度は不要ならOpus 4.8のまま`/fast off`。出典: [fast-mode公式ドキュメント](https://code.claude.com/docs/en/fast-mode)。
+2. **fast mode対応モデルの現状**: Fable 5.2（$16/$80 per MTok）、Opus 5.5（$8/$40、Anthropic APIでのfast mode既定モデル、v2.1.280以降）、Opus 5（research preview, $10/$50）。Sonnet・Haiku系はfast mode非対応のまま。
+3. **Sonnet 5.5（2026-09-28）/Haiku 5.5（2026-10-07）は正式リリース済み** — 前回以前の調査では「予告のみ」と記録していたが、既に一般提供されていることを確認（出典: 複数メディア、[deeplearning.ai](https://www.deeplearning.ai/the-batch/claude-fills-out-its-model-family/)等）。Haiku 5.5はHaiku 4.5比で平均約75%低コストとされる。
+4. **Bedrock Mantle/Agent Platform/Foundry上のSonnet 5/5.5セッションは、モード未指定時にauto modeで開始**されるよう変更（v2.1.332, 2026-11-25）。`disableAutoMode`を`"disable"`に設定すると無効化できる。
+5. **モデルエイリアス`sonnet`の指す先がプロバイダ間で分岐**（v2.1.332）: Agent Platform/FoundryではSonnet 5.5、Bedrock MantleではSonnet 5のまま。`opus`エイリアスもFoundryではOpus 5.5を指すよう変更。
+6. 現状このリポジトリの`~/.claude/settings.json`は`"model": "sonnet"`固定・effort/fast mode設定なしのため、上記はいずれも直接の影響はない。将来モデル切替やfast mode導入を検討する際の参考情報として記録。
+
+### 判断
+
+A・Bいずれも今回は調査記録のみで、カタログへの正式追加・自動導入は行わない。スケジュールタスク実行可能期間の延長（A-5）のみ、既存の`modules/ping-routine`運用に関係するため次回ping-routine見直し時の参考情報として留意する。
+
+---
+
 ## 2026-10〜11 調査分
 
 出典: 公式 [code.claude.com/docs/en/changelog](https://code.claude.com/docs/en/changelog)、[whats-new](https://code.claude.com/docs/en/whats-new)（本文直接確認、2026-09調査分と違い未検証の記事経由ではない）。
