@@ -2,6 +2,40 @@
 
 Claude Code新機能・Opus系モデル最適化設定を毎月調査した記録。導入判断は都度見送ってよく、ここには結果だけ残す。新しい月の調査結果は、このファイルの一番上（このすぐ下）に追記していく。
 
+## 2027-01 調査分
+
+出典: 公式 [code.claude.com/docs/en/changelog](https://code.claude.com/docs/en/changelog)（本文直接確認）、公式 [claude.com/changelog/claude-opus-5-6-and-sonnet-5-6](https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6)、公式 [claude.com/changelog/claude-code-advisor-turns-off-by-default](https://claude.com/changelog/claude-code-advisor-turns-off-by-default)、および各種ニュースサイト（[testingcatalog.com](https://www.testingcatalog.com/anthropic-launches-claude-opus-5-6-and-sonnet-5-6/)、[vktr.com](https://www.vktr.com/ai-platforms/claude-opus-56-and-sonnet-56-arrive-with-same-pricing/)等、二次情報として裏取り用途のみ）。調査対象期間は前回調査（2026-11-16時点）以降〜2026-12-24。
+
+### A. 新機能候補（このリポジトリのカタログには未収録）
+
+1. **`sandbox.filesystem.ask`**（v2.1.354, 2026-12-21） — サンドボックス化されたコマンドが指定パスを開く前に確認を挟む新設定。`modules/security-guardrails`の危険Bash遮断hookと目的が近く、sandbox機能導入時に比較検討の余地あり。
+2. **MCPスキルが一般提供化**（v2.1.353, 2026-12-18） — MCPサーバー経由で配布されるskillが正式機能に（2026-09調査分Cで触れたfrontmatter拡張とは別軸）。
+3. **`/code-review --stack`**（v2.1.352, 2026-12-17） — ブランチのスタック全体をまとめてレビューする拡張。既存導入済みの`code-review`skillに関連する機能追加。
+4. **`pluginRedirects`マネージド設定**（v2.1.352） — 管理者が配布プラグインを検証済みコピーへリダイレクトできる設定。個人利用のこのリポジトリでは直接の適用先なし。
+5. **`sandbox.network.allowLocalPorts`**（v2.1.352） — macOSでsandbox内からlocalhostへのアクセスを許可する設定。
+6. **ビルトインClaude Platformプラグイン**（v2.1.349, 2026-12-16） — Pro/Max/Ultraの対話型ターミナル限定。
+7. **sandboxネットワーク確認プロンプトの変更**（v2.1.349） — ブロック対象サイトは即失敗に変更、`Ctrl+X O`で一回許可／`Ctrl+X Y`で常時許可。
+8. **`/goal`の拡張**（v2.1.354） — 指定できる文字数が8,000文字に拡大、達成判定時の早期終了も改善。
+9. **effort変更のショートカット追加** — 新世代モデルで`Shift+Up`/`Shift+Down`によりeffortレベルを直接変更可能に（Apple Terminalは`Ctrl+X`の後に`=`/`-`）。
+10. **Advisor機能（実験的）のデフォルトOFF化**（2026-12-21付changelog、2027-01-05適用予定） — Claude Code内の実験的「advisor」機能が、Anthropic自社API/アプリ経由利用時にCLI・Claude Desktop・VS Codeでデフォルト無効化される。AWS Marketplace経由のClaude Enterpriseは対象外。環境変数で無効化を明示する`CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1`は公式ドキュメント（独語版等）で確認できたが、逆に機能を維持し続けるための環境変数名は情報源ごとに表記が割れており（二次情報のみ）未確定。このリポジトリのカタログは元々advisor機能に触れていないため直接の影響は無いが、1/5以降に挙動が変わる点は記録しておく。
+
+### B. 最新モデルの最適化設定・デフォルト変化
+
+- **Claude Opus 5.6 / Sonnet 5.6が2026-12-21に一般提供開始**。モデルID: `claude-opus-5-6` / `claude-sonnet-5-6`（本セッションの設定済みモデルIDと一致、裏取り済み）。価格は5.5世代から据え置き（Opus $4/$20、Sonnet $2/$10 per MTok、キャッシュ読み出し別）。
+- 両モデルとも1Mコンテキストウィンドウ。ほとんどのプラン・プロバイダ（Claude Code本体、AWS、Google Cloud、Microsoft Foundry）でデフォルトモデルに切り替わった。Sonnet 5.6はFreeプランでも既定モデルになった。
+- Enterpriseのみ既定OFFで、管理者がOrganization設定から有効化する必要がある。2027-01-05に現行設定に基づき自動的にアクセス・既定値が更新される予定（管理者が事前にオプトアウトしない限り）。
+- **effortのデフォルトがこの世代からmediumに変更**。従来（2026-08調査分Bで記録したOpus 5世代）は既定`high`だったため、Claude Code側の「効かせすぎ」を避ける方向の調整が入ったとみられる。
+- **fast modeはOpus 5.6についてGoogle Cloud's Agent Platform限定で提供開始**。5.6がfast mode未対応な環境（新規のターミナル・VS Codeセッション等）では、fast mode目的の場合は自動的にOpus 5.5に留まる仕様。
+- Breaking change: Sonnet 5.6はthinkingが常時オンになったため、`CLAUDE_CODE_EXTRA_BODY`でthinkingを`disabled`/`between_tools`に指定する設定はエラーになる。旧挙動を維持したい場合はSonnet 5.5への固定（`ANTHROPIC_DEFAULT_SONNET_MODEL`）が必要。
+- 旧世代モデルに固定したい場合の環境変数は`ANTHROPIC_DEFAULT_OPUS_MODEL`/`ANTHROPIC_DEFAULT_SONNET_MODEL`（Opus/Sonnetそれぞれ）。
+- 性能面はベンダー公表値として「Sonnet 5.6がmedium effortでFrontierCode 2.0: 15%→47%、Opus 5.6が31%→56%」という報道があるが、一次情報での確認はできておらず参考値扱い。
+
+### 判断（今回は調査記録のみで、自動導入はしない）
+
+A・Bいずれも情報収集のみで、本リポジトリの`modules/`配下への実装やCLAUDE.mdカタログへの正式追加は行わない。特にEnterpriseの自動既定更新（2027-01-05）とAdvisor機能のデフォルトOFF化（同日）はこのリポジトリの直接の対象ではないが、日付を過ぎた後に何か変わったと感じた場合の手がかりとして記録しておく。次回調査時に引き続き動向を追う。
+
+---
+
 ## 2026-10〜11 調査分
 
 出典: 公式 [code.claude.com/docs/en/changelog](https://code.claude.com/docs/en/changelog)、[whats-new](https://code.claude.com/docs/en/whats-new)（本文直接確認、2026-09調査分と違い未検証の記事経由ではない）。
